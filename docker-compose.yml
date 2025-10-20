@@ -1,0 +1,29 @@
+services:
+  db:
+    image: imresamu/postgis:15-3.6.0-bookworm
+    platform: linux/arm64
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: org_catalog
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+  web:
+    build: .
+    depends_on:
+      - db
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: org_catalog
+      API_KEY: super-secret-key
+      SEED_DB: "1"
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+volumes:
+  db_data:
